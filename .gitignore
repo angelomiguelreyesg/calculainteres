@@ -1,0 +1,25 @@
+# Variables de entorno (credenciales)
+.env
+
+# Logs
+*.log
+logs/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Temp files
+*.tmp
+*.bak
+*.cache
+
+# Uploads temporales
+uploads/temp/*
