@@ -27,7 +27,14 @@
                     </div>
                     <div>
                         <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Aporte Periódico ($)</label>
-                        <input type="number" id="calc-aporte" value="0" min="0" class="w-full px-4 py-2.5 bg-white dark:bg-gray-700 border border-gray-200 dark:border-gray-600 text-gray-900 dark:text-white rounded-lg focus:ring-2 focus:ring-brand-500 outline-none transition-colors">
+                        <div class="flex">
+                            <input type="number" id="calc-aporte" value="0" min="0" class="w-full px-4 py-2.5 bg-white dark:bg-gray-700 border border-gray-200 dark:border-gray-600 text-gray-900 dark:text-white rounded-l-lg focus:ring-2 focus:ring-brand-500 outline-none transition-colors border-r-0">
+                            <select id="calc-aporte-frecuencia" class="w-28 px-3 py-2.5 bg-gray-50 dark:bg-gray-600 border border-gray-200 dark:border-gray-600 text-gray-600 dark:text-gray-200 rounded-r-lg focus:ring-2 focus:ring-brand-500 outline-none transition-colors text-sm">
+                                <option value="mensual">Mensual</option>
+                                <option value="semanal">Semanal</option>
+                                <option value="diaria">Diaria</option>
+                            </select>
+                        </div>
                     </div>
                     <div>
                         <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Tasa de Interés (%)</label>
@@ -107,9 +114,19 @@ var chart = null;
 function calcularInteres() {
     var capital = Math.max(0, parseFloat(document.getElementById('calc-capital').value) || 0);
     var aporte = Math.max(0, parseFloat(document.getElementById('calc-aporte').value) || 0);
+    var frecuenciaAporte = document.getElementById('calc-aporte-frecuencia').value;
     var tasaStr = Math.max(0, parseFloat(document.getElementById('calc-tasa').value) || 0);
     var tipo = document.getElementById('calc-tipo').value;
     var meses = Math.max(1, parseInt(document.getElementById('calc-tiempo').value) || 1);
+
+    var aporteMensual;
+    if (frecuenciaAporte === 'semanal') {
+        aporteMensual = aporte * 52 / 12;
+    } else if (frecuenciaAporte === 'diaria') {
+        aporteMensual = aporte * 365 / 12;
+    } else {
+        aporteMensual = aporte;
+    }
 
     var tasaMensual;
     if (tipo === 'anual') {
@@ -132,8 +149,8 @@ function calcularInteres() {
             balance = capital;
             totalAportes = capital;
         } else {
-            balance = balance * (1 + tasaMensual) + aporte;
-            totalAportes += aporte;
+            balance = balance * (1 + tasaMensual) + aporteMensual;
+            totalAportes += aporteMensual;
         }
         if (meses <= 24 || i % Math.ceil(meses / 12) === 0 || i === meses) {
             labels.push('Mes ' + i);
@@ -151,7 +168,7 @@ function calcularInteres() {
     document.getElementById('res-invertido').textContent = formatoDinero.format(totalAportes);
     document.getElementById('res-ganancia').textContent = (ganancia >= 0 ? '+' : '') + formatoDinero.format(ganancia);
     document.getElementById('res-rendimiento').textContent = (rendimiento >= 0 ? '+' : '') + rendimiento.toFixed(2) + '%';
-    document.getElementById('res-aportes').textContent = formatoDinero.format(aporte * meses);
+    document.getElementById('res-aportes').textContent = formatoDinero.format(aporteMensual * meses);
 
     var isDark = document.documentElement.classList.contains('dark');
     var gridColor = isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.06)';
@@ -195,7 +212,7 @@ document.getElementById('calc-tiempo').addEventListener('input', function() {
     document.getElementById('calc-tiempo-range').value = Math.min(120, Math.max(1, this.value));
     calcularInteres();
 });
-['calc-capital', 'calc-aporte', 'calc-tasa', 'calc-tipo'].forEach(function(id) {
+['calc-capital', 'calc-aporte', 'calc-aporte-frecuencia', 'calc-tasa', 'calc-tipo'].forEach(function(id) {
     var el = document.getElementById(id);
     el.addEventListener('input', calcularInteres);
     el.addEventListener('change', calcularInteres);
